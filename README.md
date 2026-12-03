@@ -1,78 +1,51 @@
 # Álbum Copa 2026 · Android
 
-App Android nativo, em **Kotlin** e **Jetpack Compose**, para controlar as figurinhas do álbum da Copa 2026:
-o que já colei, o que falta, as repetidas e as trocas com amigos. São 999 figurinhas, em 48 seleções e 4 seções
-especiais.
-
-É a versão nativa de um app web que fiz antes em React. A lógica foi reescrita em Kotlin puro e coberta por
-testes, e a interface foi refeita em Compose seguindo o Material 3.
+Fiz esse app pra controlar meu álbum de figurinhas da Copa 2026: o que já colei, o que falta e as repetidas
+pra trocar. Comecei com uma versão web em React e depois reescrevi como app Android nativo, em Kotlin com
+Jetpack Compose.
 
 | Álbum | Seleção | Adicionar em lote | Troca |
 |---|---|---|---|
 | ![Álbum](docs/album.png) | ![Seleção](docs/selecao.png) | ![Confirmação](docs/confirmacao.png) | ![Troca](docs/troca.png) |
 
-## O que o app faz
+## O que dá pra fazer
 
-- **Álbum por grupo**, com busca por sigla, nome ou apelido ("holanda", "eua", "coreia") e filtros de faltantes
-  e repetidas. Um toque marca a figurinha; outro toque abre o painel para somar repetidas ou remover.
-  As metalizadas aparecem em dourado.
-- **Adicionar em lote** digitando ou ditando pelo microfone do teclado. O app entende frases como:
-  - `BRA 3 7 12`: números soltos
-  - `holanda 3 a 8`: intervalos
-  - `alemanha completo menos 5 9`: seleção inteira com exceções
-  - `POR falta 1 20`: o inverso, tudo menos as citadas
-  - `ARG 7x2`: tenho a 7 e mais 2 repetidas
-  - `remover BRA 7`: tira uma
+O álbum aparece separado por grupo, igual ao de papel. Dá pra buscar a seleção pela sigla ou pelo nome
+(funciona "holanda", "eua", "coreia"...) e filtrar só as que faltam ou só as repetidas. Um toque marca a
+figurinha e outro toque abre um painel pra somar repetidas ou tirar.
 
-  Antes de gravar, uma tela mostra exatamente o que vai mudar e avisa sobre o que não entendeu,
-  sugerindo correções ("argentna" → "quis dizer ARGENTINA?").
-- **Troca**: gera a lista FALTAM/REPETIDAS no formato que circula nos grupos de WhatsApp e compartilha pela
-  folha de compartilhamento do Android. Ao colar a lista de um amigo, o app cruza com a sua coleção e mostra
-  o que você pode dar e o que pode receber, já com a proposta pronta para enviar.
-- **Backup**: a própria lista é um backup completo. Colando-a em outro aparelho, a coleção é restaurada.
-- Funciona **offline**; os dados ficam no aparelho (DataStore).
+Marcar uma por uma cansa, então tem a aba **Adicionar**, onde você escreve do jeito que falaria:
+`BRA 3 7 12`, `holanda 3 a 8`, `alemanha completo menos 5 9`, `ARG 7x2` (a 7 e mais duas repetidas) ou
+`remover BRA 7`. Também dá pra ditar pelo microfone do teclado. Antes de salvar, o app mostra o que entendeu
+e avisa se alguma coisa não fez sentido, inclusive sugerindo o nome certo quando tem erro de digitação.
 
-## Arquitetura
+Na aba **Troca**, o app monta a lista de faltantes e repetidas no formato que a galera manda no WhatsApp.
+Quando um amigo te manda a lista dele, é só colar que o app mostra o que você pode dar e o que pode receber.
+Essa mesma lista serve de backup: colando ela em outro celular, a coleção volta inteira.
 
-```
-app/src/main/java/io/github/f123r4/albumcopa/
-├── core/            Kotlin puro, sem dependência de Android (testado com JUnit)
-│   ├── Catalogo.kt      seções, apelidos, busca, sugestão por distância de edição, bandeiras
-│   ├── Parser.kt        texto livre → operações (ENSURE / SET / DEC) + avisos
-│   ├── Colecao.kt       estado imutável, aplicação de operações, estatísticas
-│   └── Troca.kt         lista FALTAM/REPETIDAS, cruzamento, proposta, backup
-├── data/
-│   └── ColecaoRepository.kt   persistência com Jetpack DataStore
-├── ui/
-│   ├── AlbumViewModel.kt      fonte única de verdade (StateFlow), grava a cada alteração
-│   ├── telas/                 AlbumTela, AdicionarTela, TrocaTela
-│   ├── componentes/           Cabecalho (progresso do álbum)
-│   └── theme/                 Material 3 com a identidade visual do app
-└── MainActivity.kt            Scaffold, navegação por abas, Snackbar
-```
+Tudo fica salvo no próprio celular e funciona sem internet.
 
-- **Fluxo de dados unidirecional:** a UI observa o `StateFlow` do ViewModel com `collectAsStateWithLifecycle`
-  e chama ações; o ViewModel atualiza o estado e grava no DataStore.
-- **Regras de negócio fora da UI:** o pacote `core` não importa nada de Android, o que permite testá-lo
-  com JUnit puro, sem emulador.
-- **Imutabilidade:** cada alteração produz uma nova `Colecao`, então a tela de confirmação simula as operações
-  sem tocar no estado real.
-- **Acessibilidade:** cada figurinha tem descrição e estado para o TalkBack ("BRA 1, metalizada: tenho");
-  em tablet ou celular deitado, o conteúdo fica centralizado na largura de um celular.
+## Como o código está organizado
 
-## Stack
+- `core/`: as regras do álbum em Kotlin puro, sem nada de Android. Catálogo das seleções, leitura do texto
+  digitado, contagem da coleção e a parte de troca. É onde estão os testes.
+- `data/`: salva a coleção no celular usando DataStore.
+- `ui/`: o ViewModel, que guarda o estado da coleção num StateFlow, e as telas em Compose com Material 3.
 
-Kotlin 2.5 · Jetpack Compose (BOM 2026.12) · Material 3 · ViewModel + StateFlow · DataStore ·
-Android Gradle Plugin 9.5 · Gradle 9.9 · minSdk 26 (Android 8.0) · targetSdk 37 · JUnit 4 · GitHub Actions
+Separei as regras da interface pra conseguir testar tudo com JUnit, sem precisar de emulador. A coleção é
+imutável: cada mudança gera uma nova, e isso deixa fácil mostrar a prévia antes de confirmar.
 
-## Como rodar
+**Tecnologias:** Kotlin, Jetpack Compose, Material 3, ViewModel, StateFlow, DataStore, JUnit e GitHub Actions.
+Roda do Android 8 em diante.
 
-Requisitos: JDK 17 e Android SDK com a plataforma 37.2 (o Android Studio instala sozinho).
+## Rodando o projeto
+
+Precisa do JDK 17 e do Android SDK (o Android Studio já instala tudo). Dá pra abrir a pasta no Android Studio
+e apertar Run, ou pelo terminal:
 
 ```bash
-./gradlew testDebugUnitTest   # 34 testes do core e da persistência
-./gradlew assembleDebug       # APK em app/build/outputs/apk/debug/
-./gradlew installDebug        # instala no aparelho ou emulador conectado
+./gradlew testDebugUnitTest   # roda os testes
+./gradlew installDebug        # instala no celular ou emulador conectado
 ```
 
-Ou abra a pasta no Android Studio e aperte Run.
+Se quiser só testar no celular, o APK está na página de [releases](../../releases).
