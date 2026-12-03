@@ -8,6 +8,16 @@ Jetpack Compose.
 |---|---|---|---|
 | ![Álbum](docs/album.png) | ![Seleção](docs/selecao.png) | ![Confirmação](docs/confirmacao.png) | ![Troca](docs/troca.png) |
 
+## Como surgiu
+
+| Quando | O quê |
+|---|---|
+| Julho de 2026 (5 a 15/07) | Primeira versão, um app web em React + Firebase que usei durante a Copa pra controlar meu álbum e trocar figurinhas com os amigos |
+| Dezembro de 2026 | Reescrevi como app Android nativo em Kotlin e Jetpack Compose, que é este repositório |
+
+A lógica do álbum (catálogo, leitura do texto digitado, troca e backup) veio da versão web e foi portada
+pra Kotlin, agora com testes. A interface foi feita do zero em Compose.
+
 ## O que dá pra fazer
 
 O álbum aparece separado por grupo, igual ao de papel. Dá pra buscar a seleção pela sigla ou pelo nome
