@@ -12,7 +12,7 @@ Jetpack Compose.
 
 | Quando | O quê |
 |---|---|
-| Julho de 2026 (5 a 15/07) | Primeira versão, um app web em React + Firebase que usei durante a Copa pra controlar meu álbum e trocar figurinhas com os amigos |
+| Julho de 2026 (5 a 15/07) | Primeira versão, um app web em React + Firebase que usei durante a Copa pra controlar meu álbum e trocar figurinhas com os amigos ([copa2026-app](https://github.com/f123r4/copa2026-app)) |
 | Dezembro de 2026 | Reescrevi como app Android nativo em Kotlin e Jetpack Compose, que é este repositório |
 
 A lógica do álbum (catálogo, leitura do texto digitado, troca e backup) veio da versão web e foi portada
